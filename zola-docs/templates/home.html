@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% set md = load_data(path="static/README.md", format="plain") %}
+  {{ md | markdown | safe }}
+{% endblock content %}

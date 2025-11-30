@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% set current_title = page.title | default(value=section.title | default(value=config.title)) %}{{ current_title }} | {{ config.title }}</title>
+  <link rel="stylesheet" href="{{ get_url(path='style.css') }}">
+</head>
+<body>
+  <nav>
+    <h1>{{ config.title }}</h1>
+    {% set root = get_section(path="_index.md", metadata_only=false) %}
+    <div class="nav-group">
+      <div class="nav-heading">Navigation</div>
+      <ul>
+        <li><a href="{{ root.permalink | safe }}">Home</a></li>
+      </ul>
+    </div>
+    {% for sub in root.subsections | sort %}
+      {% set sec = get_section(path=sub, metadata_only=false) %}
+      <div class="nav-group">
+        <div class="nav-heading">{{ sec.title | default(value=sub) }}</div>
+        <ul>
+          {% for p in sec.pages | sort(attribute="title") %}
+            <li><a href="{{ p.permalink | safe }}">{{ p.title }}</a></li>
+          {% endfor %}
+          {% for subsub in sec.subsections %}
+            {% set sec2 = get_section(path=subsub, metadata_only=false) %}
+            <li><a href="{{ sec2.permalink | safe }}">{{ sec2.title | default(value=subsub) }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+  </nav>
+  <main>
+    <header>
+      <div>{{ config.description }}</div>
+    </header>
+    <div class="content">
+      {% block content %}
+        {% if page %}
+          {{ page.content | safe }}
+        {% elif section %}
+          {{ section.content | safe }}
+        {% endif %}
+      {% endblock content %}
+    </div>
+  </main>
+</body>
+</html>
